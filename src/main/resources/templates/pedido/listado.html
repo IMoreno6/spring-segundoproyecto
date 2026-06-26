@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+<meta charset="UTF-8">
+<title th:text="${titulo}"></title>
+</head>
+<body>
+    <div style="float:right; border:1px solid #ccc; padding:8px; margin:4px;">
+        Bienvenido/a, <strong sec:authentication="name"></strong>
+        &nbsp;
+        <form th:action="@{/logout}" method="post" style="display:inline;">
+            <button type="submit">Cerrar sesión</button>
+        </form>
+    </div>
+
+    <h1 th:text="${cabecera}"></h1>
+
+    <div sec:authorize="hasRole('ADMIN')">
+        <a th:href="@{/pedidos/nuevo}">+ Nuevo pedido</a>
+    </div>
+    <a th:href="@{/pedidos/por-estado}">Buscar pedidos por estado</a>
+
+    <p th:if="${pedidos == null || pedidos.size() == 0}">
+        No hay pedidos que mostrar.
+    </p>
+
+    <table th:if="${pedidos != null && pedidos.size() > 0}" border="1">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Fecha</th>
+                <th>Estado</th>
+                <th>Total</th>
+                <th>Cliente</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="pedido : ${pedidos}">
+                <td th:text="${pedido.id}"></td>
+                <td th:text="${pedido.fecha}"></td>
+                <td th:text="${pedido.estado}"></td>
+                <td th:text="${pedido.total}"></td>
+                <td th:text="${pedido.cliente != null ? pedido.cliente.nombre + ' ' + pedido.cliente.apellido : ''}"></td>
+                <td>
+                    <span sec:authorize="hasRole('ADMIN')">
+                        <a th:href="@{'/pedidos/borrar/' + ${pedido.id}}">Borrar</a>
+                    </span>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <br/>
+    <a th:href="@{/clientes/lista}">Volver al listado de clientes</a>
+</body>
+</html>

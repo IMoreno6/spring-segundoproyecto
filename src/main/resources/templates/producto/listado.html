@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+<meta charset="UTF-8">
+<title th:text="${titulo}"></title>
+</head>
+<body>
+    <div style="float:right; border:1px solid #ccc; padding:8px; margin:4px;">
+        Bienvenido/a, <strong sec:authentication="name"></strong>
+        &nbsp;
+        <form th:action="@{/logout}" method="post" style="display:inline;">
+            <button type="submit">Cerrar sesión</button>
+        </form>
+    </div>
+
+    <h1 th:text="${cabecera}"></h1>
+
+    <div sec:authorize="hasRole('ADMIN')">
+        <a th:href="@{/productos/nuevo}">+ Nuevo producto</a>
+    </div>
+    <a th:href="@{/productos/buscar}">Buscar productos</a>
+
+    <p th:if="${productos == null || productos.size() == 0}">
+        No hay productos que mostrar.
+    </p>
+
+    <table th:if="${productos != null && productos.size() > 0}" border="1">
+        <thead>
+            <tr>
+                <th>Nombre</th>
+                <th>Precio</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="producto : ${productos}">
+                <td th:text="${producto.nombre}"></td>
+                <td th:text="${producto.precio}"></td>
+                <td>
+                    <span sec:authorize="hasRole('ADMIN')">
+                        <a th:href="@{'/productos/editar/' + ${producto.id}}">Editar</a>
+                        <a th:href="@{'/productos/borrar/' + ${producto.id}}">Borrar</a>
+                    </span>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <br/>
+    <a th:href="@{/clientes/lista}">Volver al listado de clientes</a>
+</body>
+</html>

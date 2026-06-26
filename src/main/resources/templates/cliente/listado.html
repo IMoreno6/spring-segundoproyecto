@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+<meta charset="UTF-8">
+<title th:text="${titulo}"></title>
+</head>
+<body>
+    <div style="float:right; border:1px solid #ccc; padding:8px; margin:4px;">
+        Bienvenido/a, <strong sec:authentication="name"></strong>
+        &nbsp;
+        <form th:action="@{/logout}" method="post" style="display:inline;">
+            <button type="submit">Cerrar sesión</button>
+        </form>
+    </div>
+
+    <h1 th:text="${cabecera}"></h1>
+
+    <div sec:authorize="hasRole('ADMIN')">
+        <a th:href="@{/clientes/nuevo}">+ Nuevo cliente</a>
+    </div>
+    <a th:href="@{/clientes/buscar}">Buscar clientes</a>
+    <a th:href="@{/pedidos/lista}">Listado de pedidos</a>
+    <a th:href="@{/pedidos/por-estado}">Buscar pedidos por estado</a>
+    <a th:href="@{/productos/lista}">Listado de productos</a>
+    <a th:href="@{/productos/buscar}">Buscar productos</a>
+    <a th:href="@{/categorias/lista}">Categorías</a>
+
+    <p th:if="${clientes == null || clientes.totalElements == 0}">
+        No hay datos que mostrar
+    </p>
+
+    <p th:if="${!(clientes == null || clientes.totalElements == 0)}" th:text="${intro}"></p>
+
+    <table th:if="${!(clientes == null || clientes.totalElements == 0)}" border="1">
+        <thead>
+            <tr>
+                <th>Nombre completo</th>
+                <th>Nombre</th>
+                <th>Apellidos</th>
+                <th>E-mail</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="cliente : ${clientes}">
+                <td th:text="${cliente.nombre + ' ' + cliente.apellido}"></td>
+                <td th:text="${cliente.nombre}"></td>
+                <td th:text="${cliente.apellido}"></td>
+                <td th:text="${cliente.email}"></td>
+                <td>
+                    <a th:href="@{'/clientes/id/' + ${cliente.id}}">Ver</a>
+                    <span sec:authorize="hasRole('ADMIN')">
+                        <a th:href="@{'/clientes/editar/' + ${cliente.id}}">Editar</a>
+                        <a th:href="@{'/clientes/borrar/' + ${cliente.id}}">Borrar</a>
+                    </span>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div th:if="${clientes != null && clientes.totalPages > 0}">
+        <a th:if="${!clientes.first}" th:href="@{/clientes/lista(page=${clientes.number - 1})}">Anterior</a>
+
+        <span th:each="i : ${#numbers.sequence(0, clientes.totalPages - 1)}">
+            <a th:if="${i == clientes.number}" th:text="${i + 1}"></a>
+            <a th:if="${i != clientes.number and (i >= clientes.number - 1 and i <= clientes.number + 1)}"
+               th:href="@{/clientes/lista(page=${i})}" th:text="${i + 1}"></a>
+        </span>
+
+        <a th:if="${!clientes.last}" th:href="@{/clientes/lista(page=${clientes.number + 1})}">Siguiente</a>
+    </div>
+</body>
+</html>
